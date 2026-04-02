@@ -1,8 +1,9 @@
 mti-0200:
   time-before-answer: 500
   field-number-08: '12345678'
-  field-number-10: '87654321'
-  field-number-2-2: '999'
+  field-number-30: '55555'
+  field-number-2.2: '999'
+  field-number-2.1.1: '1230'
 mti-0400:
   time-before-answer: 1000
   field-number-08: '12345678'

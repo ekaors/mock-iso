@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -11,7 +10,7 @@ import (
 
 type MTIConfig struct {
 	TimeBeforeAnswer int
-	FieldOverrides   map[int]string
+	FieldOverrides   map[string]string
 }
 
 type Config struct {
@@ -39,7 +38,7 @@ func LoadConfig(filename string) (*Config, error) {
 			return nil, fmt.Errorf("invalid config for %s", key)
 		}
 
-		mtiCfg := &MTIConfig{FieldOverrides: make(map[int]string)}
+		mtiCfg := &MTIConfig{FieldOverrides: make(map[string]string)}
 		for k, v := range mtiMap {
 			if k == "time-before-answer" {
 				if t, ok := v.(int); ok {
@@ -49,12 +48,12 @@ func LoadConfig(filename string) (*Config, error) {
 				}
 			} else if strings.HasPrefix(k, "field-number-") {
 				fieldNumStr := strings.TrimPrefix(k, "field-number-")
-				fieldNum, err := strconv.Atoi(fieldNumStr)
+				//fieldNum, err := strconv.Atoi(fieldNumStr)
 				if err != nil {
 					return nil, fmt.Errorf("invalid field number %s for %s", fieldNumStr, key)
 				}
 				if val, ok := v.(string); ok {
-					mtiCfg.FieldOverrides[fieldNum] = val
+					mtiCfg.FieldOverrides[fieldNumStr] = val
 				} else {
 					return nil, fmt.Errorf("field value must be string for %s", key)
 				}
