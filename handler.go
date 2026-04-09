@@ -10,7 +10,7 @@ import (
 	"github.com/moov-io/iso8583"
 )
 
-func handleConnection(conn net.Conn, cfg *Config, spec *iso8583.MessageSpec) {
+func handleConnection(conn net.Conn, getConfig func() *Config, spec *iso8583.MessageSpec) {
 	defer func(conn net.Conn) {
 		err := conn.Close()
 		if err != nil {
@@ -19,12 +19,24 @@ func handleConnection(conn net.Conn, cfg *Config, spec *iso8583.MessageSpec) {
 	}(conn)
 	msg, _ := getMessage(conn, spec)
 
+	//err := iso8583.Describe(msg, os.Stdout)
+	//if err != nil {
+	//	log.Printf("failed to describe: %v", err)
+	//	return
+	//}
+
+	if msg == nil {
+		log.Printf("failed to get MTI")
+		return
+	}
+
 	mti, err := msg.GetMTI()
 	if err != nil {
 		log.Printf("failed to get MTI: %v", err)
 		return
 	}
 
+	cfg := getConfig()
 	mtiCfg, ok := cfg.MTIs[mti]
 	if !ok {
 		log.Printf("no config for MTI %s, ignoring", mti)
@@ -54,8 +66,10 @@ func handleConnection(conn net.Conn, cfg *Config, spec *iso8583.MessageSpec) {
 
 		}
 	}
-
+	//composite := resp.GetField(55).(*field.Composite)
+	//composite.MarshalPath("0x5f24", "123456")
 	sendPacked(resp, conn)
+	//iso8583.Describe(resp, log.Writer())
 	log.Printf("handled MTI %s -> %s, overrides: %v", mti, respMTI, mtiCfg.FieldOverrides)
 }
 
@@ -87,6 +101,8 @@ func getMessage(conn net.Conn, spec *iso8583.MessageSpec) (*iso8583.Message, err
 			log.Printf("error reading message: %v", err)
 			return nil, err
 		}
+
+		//bytes.NewReader(data).WriteTo(os.Stdout)
 
 		// unpack ISO8583 message
 		msg := iso8583.NewMessage(spec)

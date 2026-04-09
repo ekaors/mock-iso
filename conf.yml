@@ -1,9 +1,11 @@
+spec-path: './spec/pos8583spec.json'
 mti-0200:
   time-before-answer: 500
-  field-number-08: '12345678'
-  field-number-30: '55555'
-  field-number-2.2: '999'
-  field-number-2.1.1: '1230'
+  field-number-11: '055555'
+  field-number-39: '000'
+  field-number-55.5F24: '123456'
+  field-number-48.001: '123456'
 mti-0400:
   time-before-answer: 1000
   field-number-08: '12345678'
+  field-number-08.4: '12345678'

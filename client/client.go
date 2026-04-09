@@ -5,17 +5,18 @@ import (
 	"github.com/moov-io/iso8583"
 	"io"
 	"log"
-	spec2 "mock-iso/spec"
+	"mock-iso/spec"
 	"net"
 	"os"
 )
 
 func main() {
-	if len(os.Args) != 3 {
-		log.Fatalf("Usage: %s <server:port> <xml_file>", os.Args[0])
+	if len(os.Args) != 4 {
+		log.Fatalf("Usage: %s <server:port> <msg_file> <spec_file>", os.Args[0])
 	}
 	serverAddr := os.Args[1]
 	jsonFile := os.Args[2]
+	specFile := os.Args[3]
 
 	// Read and parse XML
 	data, err := os.ReadFile(jsonFile)
@@ -24,7 +25,17 @@ func main() {
 	}
 
 	// Create ISO8583 message with the spec used by the server
-	spec := spec2.TestSpec
+	spec, err := spec.GetSpecByPath(specFile)
+	//spec := spec.TestSpec
+	//exp, _ := specs.Builder.ExportJSON(spec)
+	//os.WriteFile("spec.json2", exp, 0666)
+	//exp, _ = os.ReadFile("spec.json2")
+	//spec, err = specs.Builder.ImportJSON(exp)
+
+	if err != nil {
+		log.Fatalf("Failed to pack message: %v", err)
+	}
+
 	msg := iso8583.NewMessage(spec)
 	err = msg.UnmarshalJSON(data)
 	if err != nil {

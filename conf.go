@@ -14,7 +14,8 @@ type MTIConfig struct {
 }
 
 type Config struct {
-	MTIs map[string]*MTIConfig
+	specPath string                `yaml:"spec-path"`
+	MTIs     map[string]*MTIConfig `yaml:",inline"`
 }
 
 func LoadConfig(filename string) (*Config, error) {
@@ -28,6 +29,12 @@ func LoadConfig(filename string) (*Config, error) {
 	}
 
 	cfg := &Config{MTIs: make(map[string]*MTIConfig)}
+
+	if specFile, ok := raw["spec-path"].(string); ok {
+		cfg.specPath = specFile
+		delete(raw, "spec-path")
+	}
+
 	for key, value := range raw {
 		if !strings.HasPrefix(key, "mti-") {
 			continue

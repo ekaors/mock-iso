@@ -5,6 +5,8 @@ import (
 	"mock-iso/spec"
 	"net"
 	"os"
+	"sync/atomic"
+	"time"
 )
 
 func main() {
@@ -17,7 +19,31 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	spec := spec.TestSpec
+	// Atomic config pointer
+	var configPtr atomic.Value
+	configPtr.Store(cfg)
+
+	// Start reloader every minute
+	go func() {
+		ticker := time.NewTicker(1 * time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			newCfg, err := LoadConfig(configFile)
+			if err != nil {
+				log.Printf("Failed to reload config: %v, keeping old config", err)
+				continue
+			}
+			configPtr.Store(newCfg)
+			log.Println("Configuration reloaded successfully")
+		}
+	}()
+
+	// Helper to get current config
+	getConfig := func() *Config {
+		return configPtr.Load().(*Config)
+	}
+
+	spec, err := spec.GetSpecByPath(getConfig().specPath)
 	listener, err := net.Listen("tcp", ":8181")
 	if err != nil {
 		log.Fatalf("Failed to listen: %v", err)
@@ -31,6 +57,6 @@ func main() {
 			log.Printf("Accept error: %v", err)
 			continue
 		}
-		go handleConnection(conn, cfg, spec)
+		go handleConnection(conn, getConfig, spec)
 	}
 }
