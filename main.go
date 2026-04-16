@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"mock-iso/spec"
 	"net"
@@ -10,22 +11,32 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		log.Fatal("Usage: server <config.yaml>")
+	if len(os.Args) < 3 {
+		log.Fatal("Usage: server <port> <config.yaml>")
 	}
-	configFile := os.Args[1]
+	configFile := os.Args[2]
+	port := os.Args[1]
 	cfg, err := LoadConfig(configFile)
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
+	f, err := os.OpenFile("mock.log", os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
+	if err != nil {
+		log.Fatalf("error opening file: %v", err)
+	}
+	defer f.Close()
+
+	log.SetOutput(f)
 
 	// Atomic config pointer
 	var configPtr atomic.Value
 	configPtr.Store(cfg)
+	var reqs atomic.Uint32
+	reqs.Store(0)
 
 	// Start reloader every minute
 	go func() {
-		ticker := time.NewTicker(1 * time.Minute)
+		ticker := time.NewTicker(60 * time.Second)
 		defer ticker.Stop()
 		for range ticker.C {
 			newCfg, err := LoadConfig(configFile)
@@ -34,7 +45,9 @@ func main() {
 				continue
 			}
 			configPtr.Store(newCfg)
-			log.Println("Configuration reloaded successfully")
+			fmt.Printf("Requests last minute: %v\n", reqs.Load())
+			reqs.Store(0)
+			//log.Println("Configuration reloaded successfully")
 		}
 	}()
 
@@ -44,12 +57,12 @@ func main() {
 	}
 
 	spec, err := spec.GetSpecByPath(getConfig().specPath)
-	listener, err := net.Listen("tcp", ":8181")
+	listener, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		log.Fatalf("Failed to listen: %v", err)
 	}
 	defer listener.Close()
-	log.Println("Server listening on :8181")
+	log.Printf("Server listening on :%s\n", port)
 
 	for {
 		conn, err := listener.Accept()
@@ -57,6 +70,6 @@ func main() {
 			log.Printf("Accept error: %v", err)
 			continue
 		}
-		go handleConnection(conn, getConfig, spec)
+		go handleConnection(conn, getConfig, spec, &reqs)
 	}
 }

@@ -11,11 +11,13 @@ import (
 type MTIConfig struct {
 	TimeBeforeAnswer int
 	FieldOverrides   map[string]string
+	ReturnedFields   []string
 }
 
 type Config struct {
-	specPath string                `yaml:"spec-path"`
-	MTIs     map[string]*MTIConfig `yaml:",inline"`
+	specPath   string `yaml:"spec-path"`
+	lengthType string
+	MTIs       map[string]*MTIConfig `yaml:",inline"`
 }
 
 func LoadConfig(filename string) (*Config, error) {
@@ -63,6 +65,14 @@ func LoadConfig(filename string) (*Config, error) {
 					mtiCfg.FieldOverrides[fieldNumStr] = val
 				} else {
 					return nil, fmt.Errorf("field value must be string for %s", key)
+				}
+			} else if k == "returned-fields" {
+				if list, ok := v.([]interface{}); ok {
+					for _, item := range list {
+						if str, ok := item.(string); ok {
+							mtiCfg.ReturnedFields = append(mtiCfg.ReturnedFields, str)
+						}
+					}
 				}
 			}
 		}

@@ -1,4 +1,4 @@
-spec-path: './spec/pos8583spec.json'
+spec-path: './spec/fraud.json'
 mti-0200:
   time-before-answer: 500
   field-number-11: '055555'
@@ -9,3 +9,20 @@ mti-0400:
   time-before-answer: 1000
   field-number-08: '12345678'
   field-number-08.4: '12345678'
+mti-1100:
+  time-before-answer: 1000
+  field-number-39: '000'
+mti-0100:
+  time-before-answer: 1000
+  returned-fields:
+    - "3"
+    - "48.024"
+  field-number-39: '000'
+mti-0800:
+  time-before-answer: 10
+  returned-fields:
+    - "3"
+    - "7"
+    - "11"
+  field-number-39: '000'
+  field-number-37: '{{__randDigits:12}}'
