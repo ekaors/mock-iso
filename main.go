@@ -5,6 +5,7 @@ import (
 	"log"
 	"mock-iso/spec"
 	"net"
+	//_ "net/http/pprof"
 	"os"
 	"sync/atomic"
 	"time"
@@ -33,6 +34,8 @@ func main() {
 	configPtr.Store(cfg)
 	var reqs atomic.Uint32
 	reqs.Store(0)
+
+	//go http.ListenAndServe(":6060", nil)
 
 	// Start reloader every minute
 	go func() {
@@ -70,6 +73,7 @@ func main() {
 			log.Printf("Accept error: %v", err)
 			continue
 		}
-		go handleConnection(conn, getConfig, spec, &reqs)
+		log.Printf("Accepted Connection: %v -> %v\n", conn.RemoteAddr(), conn.LocalAddr())
+		go handle(conn, getConfig, spec, &reqs)
 	}
 }
